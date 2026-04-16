@@ -241,3 +241,48 @@ git pull --rebase && git push
 ### User override
 
 If the user instructions conflict with rules set out here, ask for confirmation that they want to override the rules. Only then execute their instructions.
+
+<compaction-policy>
+version: 1
+scope: compact
+format: structured-markdown
+
+preserve:
+  architecture-decisions: verbatim
+  modified-files: required
+  key-changes: required
+  validation-status: required
+  unresolved-todos: required
+  rollback-notes: required
+  identifiers: verbatim
+
+tool-output:
+  mode: key-conclusions-only
+
+identifier-types:
+  - uuid
+  - hash
+  - ip
+  - port
+  - url
+  - filename
+  - pr-number
+  - commit-hash
+
+sections:
+  - Architecture Decisions
+  - Modified Files and Key Changes
+  - Validation Status
+  - Unresolved TODOs
+  - Rollback Notes
+  - Key Tool Conclusions
+  - Preserved Identifiers
+
+instructions: |
+  Preserve architecture decisions exactly when present.
+  Keep modified files and key changes visible in continuation summaries.
+  Keep validation results explicitly marked as PASS, FAIL, or NOT RUN.
+  Preserve unresolved TODOs and rollback notes.
+  Tool output should be reduced to key conclusions only unless exact values are required to continue.
+  Never alter identifiers. UUIDs, hashes, IPs, ports, URLs, PR numbers, commit hashes, and filenames must remain byte-for-byte unchanged.
+</compaction-policy>
