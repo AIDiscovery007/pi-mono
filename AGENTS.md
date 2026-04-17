@@ -238,6 +238,52 @@ git pull --rebase && git push
 - If conflict is in a file you didn't modify, abort and ask the user
 - NEVER force push
 
+### Upstream Alignment Workflow
+
+- `origin` is the personal fork used for pushes
+- `upstream` is the canonical repository: `https://github.com/badlogic/pi-mono.git`
+- Keep local `main` aligned with `upstream/main`
+- Never do feature work directly on `main`
+- Prefer rebasing feature branches onto `upstream/main` instead of merging `origin/main`
+
+#### Sync local `main`
+
+```bash
+git switch main
+git fetch upstream
+git rebase upstream/main
+git push origin main
+```
+
+#### Start a new branch from the latest upstream state
+
+```bash
+git switch main
+git fetch upstream
+git rebase upstream/main
+git push origin main
+git switch -c feature/<short-name>
+```
+
+#### Re-align an existing feature branch
+
+```bash
+git fetch upstream
+git rebase upstream/main
+```
+
+#### Publish a feature branch to the fork
+
+```bash
+git push -u origin <branch-name>
+```
+
+#### Conflict policy
+
+- If rebase conflicts are limited to files you changed, resolve them and continue
+- If rebase conflicts touch files you did not modify, stop and ask the user
+- Never force push to `main`
+
 ### User override
 
 If the user instructions conflict with rules set out here, ask for confirmation that they want to override the rules. Only then execute their instructions.

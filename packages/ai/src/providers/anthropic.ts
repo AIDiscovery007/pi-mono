@@ -158,6 +158,17 @@ export type AnthropicEffort = "low" | "medium" | "high" | "xhigh" | "max";
 
 export type AnthropicThinkingDisplay = "summarized" | "omitted";
 
+type AdaptiveThinkingConfigWithDisplay = {
+	type: "adaptive";
+	display?: AnthropicThinkingDisplay;
+};
+
+type BudgetThinkingConfigWithDisplay = {
+	type: "enabled";
+	budget_tokens: number;
+	display?: AnthropicThinkingDisplay;
+};
+
 export interface AnthropicOptions extends StreamOptions {
 	/**
 	 * Enable extended thinking.
@@ -697,7 +708,8 @@ function buildParams(
 			const display: AnthropicThinkingDisplay = options.thinkingDisplay ?? "summarized";
 			if (supportsAdaptiveThinking(model.id)) {
 				// Adaptive thinking: Claude decides when and how much to think.
-				params.thinking = { type: "adaptive", display };
+				const thinkingConfig: AdaptiveThinkingConfigWithDisplay = { type: "adaptive", display };
+				params.thinking = thinkingConfig;
 				if (options.effort) {
 					// The Anthropic SDK types can lag newly supported effort values such as "xhigh".
 					params.output_config =
@@ -709,11 +721,12 @@ function buildParams(
 				}
 			} else {
 				// Budget-based thinking for older models
-				params.thinking = {
+				const thinkingConfig: BudgetThinkingConfigWithDisplay = {
 					type: "enabled",
 					budget_tokens: options.thinkingBudgetTokens || 1024,
 					display,
 				};
+				params.thinking = thinkingConfig;
 			}
 		} else if (options?.thinkingEnabled === false) {
 			params.thinking = { type: "disabled" };
